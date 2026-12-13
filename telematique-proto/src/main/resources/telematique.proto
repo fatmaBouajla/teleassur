@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+option java_package = "tn.teleassur.telematique.stub";
+
+service TelematiqueService {
+  rpc envoyerMesures(stream MesureVehicule) returns (Accuse);
+  rpc suivreAlertes(Abonnement) returns (stream AlerteAccident);
+}
+
+message MesureVehicule {
+  string immatriculation = 1;
+  double vitesse = 2;
+  double deceleration = 3;
+  double latitude = 4;
+  double longitude = 5;
+  int64 timestamp = 6;
+}
+
+message Accuse {
+  int32 nombreMesuresRecues = 1;
+  int32 nombreAlertes = 2;
+}
+
+message Abonnement {
+  string abonne = 1;
+}
+
+message AlerteAccident {
+  string immatriculation = 1;
+  string gravite = 2;
+  double vitesseAvantChoc = 3;
+  double deceleration = 4;
+  double latitude = 5;
+  double longitude = 6;
+  int64 timestamp = 7;
+}
