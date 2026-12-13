@@ -1,0 +1,95 @@
+<?xml version='1.0' encoding='UTF-8'?><xs:schema xmlns:tns="http://soap.teleassur.tn/" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0" targetNamespace="http://soap.teleassur.tn/">
+
+<xs:element name="ContratException" type="tns:ContratException"/>
+
+<xs:element name="consulterHistoriqueSinistres" type="tns:consulterHistoriqueSinistres"/>
+
+<xs:element name="consulterHistoriqueSinistresResponse" type="tns:consulterHistoriqueSinistresResponse"/>
+
+<xs:element name="contratInfo" type="tns:contratInfo"/>
+
+<xs:element name="declarationSinistre" type="tns:declarationSinistre"/>
+
+<xs:element name="declarerSinistre" type="tns:declarerSinistre"/>
+
+<xs:element name="declarerSinistreResponse" type="tns:declarerSinistreResponse"/>
+
+<xs:element name="verifierContrat" type="tns:verifierContrat"/>
+
+<xs:element name="verifierContratResponse" type="tns:verifierContratResponse"/>
+
+<xs:complexType name="consulterHistoriqueSinistres">
+<xs:sequence>
+<xs:element name="numeroContrat" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="consulterHistoriqueSinistresResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:declarationSinistre" minOccurs="0" maxOccurs="unbounded"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="declarationSinistre">
+<xs:sequence>
+<xs:element name="numeroDeclaration" type="xs:string" minOccurs="0"/>
+<xs:element name="numeroContrat" type="xs:string" minOccurs="0"/>
+<xs:element name="immatriculation" type="xs:string" minOccurs="0"/>
+<xs:element name="dateAccident" type="xs:string" minOccurs="0"/>
+<xs:element name="latitude" type="xs:double"/>
+<xs:element name="longitude" type="xs:double"/>
+<xs:element name="gravite" type="xs:string" minOccurs="0"/>
+<xs:element name="dateEmission" type="xs:string" minOccurs="0"/>
+<xs:element name="priseEnCharge" type="xs:boolean"/>
+<xs:element name="tauxPriseEnCharge" type="xs:int"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="ContratException">
+<xs:sequence>
+<xs:element name="message" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="verifierContrat">
+<xs:sequence>
+<xs:element name="immatriculation" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="verifierContratResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:contratInfo" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="contratInfo">
+<xs:sequence>
+<xs:element name="numeroContrat" type="xs:string" minOccurs="0"/>
+<xs:element name="cinAssure" type="xs:string" minOccurs="0"/>
+<xs:element name="nomAssure" type="xs:string" minOccurs="0"/>
+<xs:element name="immatriculation" type="xs:string" minOccurs="0"/>
+<xs:element name="formule" type="xs:string" minOccurs="0"/>
+<xs:element name="garantieAssistance" type="xs:boolean"/>
+<xs:element name="statut" type="xs:string" minOccurs="0"/>
+<xs:element name="dateFin" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="declarerSinistre">
+<xs:sequence>
+<xs:element name="numeroContrat" type="xs:string" minOccurs="0"/>
+<xs:element name="immatriculation" type="xs:string" minOccurs="0"/>
+<xs:element name="dateAccident" type="xs:string" minOccurs="0"/>
+<xs:element name="latitude" type="xs:double"/>
+<xs:element name="longitude" type="xs:double"/>
+<xs:element name="gravite" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="declarerSinistreResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:declarationSinistre" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+</xs:schema>
