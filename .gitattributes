@@ -1,0 +1,3 @@
+# Le script mvnw (Linux/Git Bash) doit garder des fins de ligne LF, mvnw.cmd des fins de ligne CRLF
+mvnw text eol=lf
+*.cmd text eol=crlf

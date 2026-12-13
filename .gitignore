@@ -1,0 +1,21 @@
+# Resultats de compilation Maven
+target/
+
+# Fichiers des IDE (NetBeans, IntelliJ, VS Code, Eclipse)
+nbproject/
+nbactions.xml
+nb-configuration.xml
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Divers
+*.log
+.DS_Store
+Thumbs.db
+
+# Variables d'environnement locales (identifiants) : jamais sur GitHub
+.env
