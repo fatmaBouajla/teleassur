@@ -1,0 +1,176 @@
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - teleassur-net
+
+  contrat-soap-service:
+    build: ./contrat-soap-service
+    environment:
+      SOAP_TOKEN: ${SOAP_TOKEN}
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:8081/ws/contrats?wsdl"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - teleassur-net
+
+  sinistre-rest-service:
+    build: ./sinistre-rest-service
+    environment:
+      DB_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "8082:8082"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:8082/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - teleassur-net
+
+  dashboard-graphql-service:
+    build: ./dashboard-graphql-service
+    environment:
+      DB_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "8083:8083"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:8083/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - teleassur-net
+
+  telematique-grpc-service:
+    build: ./telematique-grpc-service
+    ports:
+      - "9090:9090"
+    networks:
+      - teleassur-net
+
+  auth-service:
+    build: ./auth-service
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      GESTIONNAIRE_USERNAME: ${GESTIONNAIRE_USERNAME}
+      GESTIONNAIRE_PASSWORD: ${GESTIONNAIRE_PASSWORD}
+      ASSURE_USERNAME: ${ASSURE_USERNAME}
+      ASSURE_PASSWORD: ${ASSURE_PASSWORD}
+    ports:
+      - "8085:8085"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:8085/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks:
+      - teleassur-net
+
+  orchestrateur-service:
+    build: ./orchestrateur-service
+    ports:
+      - "8084:8084"
+    environment:
+      SERVICES_SOAP_URL: http://contrat-soap-service:8081/ws/contrats
+      SERVICES_SOAP_TOKEN: ${SOAP_TOKEN}
+      SERVICES_SINISTRE_URL: http://sinistre-rest-service:8082
+      SERVICES_GRAPHQL_URL: http://dashboard-graphql-service:8083/graphql
+      SERVICES_GRPC_HOST: telematique-grpc-service
+      SERVICES_GRPC_PORT: "9090"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:8084/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      contrat-soap-service:
+        condition: service_healthy
+      sinistre-rest-service:
+        condition: service_healthy
+      dashboard-graphql-service:
+        condition: service_healthy
+      telematique-grpc-service:
+        condition: service_started
+    networks:
+      - teleassur-net
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8888:8888"
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      SERVICES_SINISTRE_URL: http://sinistre-rest-service:8082
+      SERVICES_GRAPHQL_URL: http://dashboard-graphql-service:8083
+      SERVICES_ORCHESTRATEUR_URL: http://orchestrateur-service:8084
+      SERVICES_SOAP_URL: http://contrat-soap-service:8081
+      SERVICES_AUTH_URL: http://auth-service:8085
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:8888/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      sinistre-rest-service:
+        condition: service_healthy
+      dashboard-graphql-service:
+        condition: service_healthy
+      orchestrateur-service:
+        condition: service_healthy
+    networks:
+      - teleassur-net
+
+  web-client:
+    build: ./web-client
+    ports:
+      - "3000:80"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    networks:
+      - teleassur-net
+
+  boitier-simulateur:
+    build: ./boitier-simulateur
+    profiles: ["simulation"]
+    environment:
+      GRPC_HOST: telematique-grpc-service
+      GRPC_PORT: "9090"
+    depends_on:
+      telematique-grpc-service:
+        condition: service_started
+    networks:
+      - teleassur-net
+
+networks:
+  teleassur-net:
