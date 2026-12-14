@@ -1,0 +1,58 @@
+server:
+  port: 8888
+
+services:
+  sinistre:
+    url: http://localhost:8082
+  graphql:
+    url: http://localhost:8083
+  orchestrateur:
+    url: http://localhost:8084
+  soap:
+    url: http://localhost:8081
+  auth:
+    url: http://localhost:8085
+
+jwt:
+  secret: ${JWT_SECRET:TeleAssur-Secret-Demo-JWT-HS256-2026-GINF}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowed-origins: "http://localhost:3000"
+                allowed-methods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+                allowed-headers: "*"
+          routes:
+            - id: sinistre-rest-service
+              uri: ${services.sinistre.url}
+              predicates:
+                - Path=/api/sinistres/**,/api/depannages/**
+            - id: dashboard-graphql-service
+              uri: ${services.graphql.url}
+              predicates:
+                - Path=/graphql
+            - id: orchestrateur-service
+              uri: ${services.orchestrateur.url}
+              predicates:
+                - Path=/api/orchestrateur/**
+            - id: contrat-soap-service
+              uri: ${services.soap.url}
+              predicates:
+                - Path=/ws/**
+            - id: auth-service
+              uri: ${services.auth.url}
+              predicates:
+                - Path=/auth/**
