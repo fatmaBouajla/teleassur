@@ -1,0 +1,89 @@
+<?xml version='1.0' encoding='UTF-8'?><definitions xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsp="http://www.w3.org/ns/ws-policy" xmlns:wsp1_2="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://soap.teleassur.tn/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.xmlsoap.org/wsdl/" targetNamespace="http://soap.teleassur.tn/" name="ContratAssuranceWS">
+<types>
+<xsd:schema>
+<xsd:import namespace="http://soap.teleassur.tn/" schemaLocation="contrats.xsd"/>
+</xsd:schema>
+</types>
+<message name="verifierContrat">
+<part name="parameters" element="tns:verifierContrat"/>
+</message>
+<message name="verifierContratResponse">
+<part name="parameters" element="tns:verifierContratResponse"/>
+</message>
+<message name="ContratException">
+<part name="fault" element="tns:ContratException"/>
+</message>
+<message name="declarerSinistre">
+<part name="parameters" element="tns:declarerSinistre"/>
+</message>
+<message name="declarerSinistreResponse">
+<part name="parameters" element="tns:declarerSinistreResponse"/>
+</message>
+<message name="consulterHistoriqueSinistres">
+<part name="parameters" element="tns:consulterHistoriqueSinistres"/>
+</message>
+<message name="consulterHistoriqueSinistresResponse">
+<part name="parameters" element="tns:consulterHistoriqueSinistresResponse"/>
+</message>
+<portType name="ContratAssuranceService">
+<operation name="verifierContrat">
+<input wsam:Action="http://soap.teleassur.tn/ContratAssuranceService/verifierContratRequest" message="tns:verifierContrat"/>
+<output wsam:Action="http://soap.teleassur.tn/ContratAssuranceService/verifierContratResponse" message="tns:verifierContratResponse"/>
+<fault message="tns:ContratException" name="ContratException" wsam:Action="http://soap.teleassur.tn/ContratAssuranceService/verifierContrat/Fault/ContratException"/>
+</operation>
+<operation name="declarerSinistre">
+<input wsam:Action="http://soap.teleassur.tn/ContratAssuranceService/declarerSinistreRequest" message="tns:declarerSinistre"/>
+<output wsam:Action="http://soap.teleassur.tn/ContratAssuranceService/declarerSinistreResponse" message="tns:declarerSinistreResponse"/>
+<fault message="tns:ContratException" name="ContratException" wsam:Action="http://soap.teleassur.tn/ContratAssuranceService/declarerSinistre/Fault/ContratException"/>
+</operation>
+<operation name="consulterHistoriqueSinistres">
+<input wsam:Action="http://soap.teleassur.tn/ContratAssuranceService/consulterHistoriqueSinistresRequest" message="tns:consulterHistoriqueSinistres"/>
+<output wsam:Action="http://soap.teleassur.tn/ContratAssuranceService/consulterHistoriqueSinistresResponse" message="tns:consulterHistoriqueSinistresResponse"/>
+<fault message="tns:ContratException" name="ContratException" wsam:Action="http://soap.teleassur.tn/ContratAssuranceService/consulterHistoriqueSinistres/Fault/ContratException"/>
+</operation>
+</portType>
+<binding name="ContratAssuranceServicePortBinding" type="tns:ContratAssuranceService">
+<soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+<operation name="verifierContrat">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+<fault name="ContratException">
+<soap:fault name="ContratException" use="literal"/>
+</fault>
+</operation>
+<operation name="declarerSinistre">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+<fault name="ContratException">
+<soap:fault name="ContratException" use="literal"/>
+</fault>
+</operation>
+<operation name="consulterHistoriqueSinistres">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+<fault name="ContratException">
+<soap:fault name="ContratException" use="literal"/>
+</fault>
+</operation>
+</binding>
+<service name="ContratAssuranceWS">
+<port name="ContratAssuranceServicePort" binding="tns:ContratAssuranceServicePortBinding">
+<soap:address location="http://localhost:8081/ws/contrats"/>
+</port>
+</service>
+</definitions>
