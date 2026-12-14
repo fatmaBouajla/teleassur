@@ -1,0 +1,45 @@
+type Query {
+    fiches(gravite: String, couvert: Boolean): [FicheAccident]
+    fiche(id: ID!): FicheAccident
+}
+
+type Mutation {
+    enregistrerFiche(input: FicheInput!): FicheAccident
+}
+
+type FicheAccident {
+    id: ID
+    immatriculation: String
+    nomAssure: String
+    numeroContrat: String
+    formule: String
+    couvert: Boolean
+    numeroDeclaration: String
+    sinistreId: Int
+    depannageId: Int
+    statutDepannage: String
+    vitesseAvantChoc: Float
+    deceleration: Float
+    gravite: String
+    latitude: Float
+    longitude: Float
+    dateAccident: String
+}
+
+input FicheInput {
+    immatriculation: String!
+    nomAssure: String
+    numeroContrat: String
+    formule: String
+    couvert: Boolean
+    numeroDeclaration: String
+    sinistreId: Int
+    depannageId: Int
+    statutDepannage: String
+    vitesseAvantChoc: Float
+    deceleration: Float
+    gravite: String
+    latitude: Float
+    longitude: Float
+    dateAccident: String
+}
