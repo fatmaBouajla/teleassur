@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeleAssur - Gestion des sinistres</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="deconnecte">
+<header>
+    <div class="barre">
+        <div class="marque">
+            <h1>TeleAssur</h1>
+            <span>Assurance auto connectée - assistance automatique en cas d'accident</span>
+        </div>
+        <div id="session" class="session connecte-seulement">
+            <span id="utilisateur"></span>
+            <button id="deconnexion" class="secondaire clair">Déconnexion</button>
+        </div>
+    </div>
+    <nav class="connecte-seulement">
+        <button class="onglet gestion-seulement" data-cible="tableau">Tableau de bord</button>
+        <button class="onglet" data-cible="sinistres">Sinistres<span class="gestion-seulement"> &amp; dépannages</span></button>
+        <button class="onglet" data-cible="contrat">Vérifier un contrat</button>
+    </nav>
+</header>
+
+<main>
+    <section id="connexion" class="connexion">
+        <h2>Connexion</h2>
+        <form id="form-connexion">
+            <label>Nom d'utilisateur<input id="login-username" type="text" autocomplete="username" required></label>
+            <label>Mot de passe<input id="login-password" type="password" autocomplete="current-password" required></label>
+            <button type="submit">Se connecter</button>
+        </form>
+        <p id="erreur-connexion" class="message cache"></p>
+    </section>
+
+    <p id="message" class="message cache"></p>
+
+    <section id="tableau" class="panneau cache">
+        <div class="entete-section">
+            <h2>Fiches d'accident <small>GraphQL - POST /graphql</small></h2>
+            <div class="filtres">
+                <label>Gravité
+                    <select id="filtre-gravite">
+                        <option value="">Toutes</option>
+                        <option value="MOYENNE">MOYENNE</option>
+                        <option value="GRAVE">GRAVE</option>
+                    </select>
+                </label>
+                <label>Couverture
+                    <select id="filtre-couvert">
+                        <option value="">Tous</option>
+                        <option value="true">Couverts</option>
+                        <option value="false">Non couverts</option>
+                    </select>
+                </label>
+                <span class="auto">Actualisation toutes les 3 s</span>
+            </div>
+        </div>
+        <div class="tableau-defilant">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th><th>Date</th><th>Véhicule</th><th>Assuré</th><th>Contrat</th>
+                    <th>Gravité</th><th>Vitesse avant choc</th><th>Décélération</th>
+                    <th>Couverture</th><th>Déclaration</th><th>Sinistre</th><th>Dépannage</th><th>Position</th>
+                </tr>
+                </thead>
+                <tbody id="fiches"></tbody>
+            </table>
+        </div>
+
+        <h2>Journal du workflow <small>GET /api/orchestrateur/executions</small></h2>
+        <div id="journal"></div>
+    </section>
+
+    <section id="sinistres" class="panneau cache">
+        <div class="entete-section">
+            <h2>Sinistres <small>REST - /api/sinistres</small></h2>
+            <button id="actualiser" class="secondaire">Actualiser</button>
+        </div>
+        <div class="tableau-defilant">
+            <table>
+                <thead>
+                <tr>
+                    <th>Id</th><th>Véhicule</th><th>Contrat</th><th>Date accident</th><th>Gravité</th>
+                    <th>Couvert</th><th>Déclaration</th><th>Statut</th><th class="gestion-seulement">Changer le statut</th>
+                </tr>
+                </thead>
+                <tbody id="liste-sinistres"></tbody>
+            </table>
+        </div>
+
+        <div class="gestion-seulement">
+            <h2>Dépannages <small>REST - /api/depannages</small></h2>
+            <div class="tableau-defilant">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Id</th><th>Sinistre</th><th>Date demande</th><th>Position</th><th>Statut</th><th>Changer le statut</th>
+                    </tr>
+                    </thead>
+                    <tbody id="liste-depannages"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="contrat" class="panneau cache">
+        <h2>Vérifier un contrat <small>GET /api/orchestrateur/contrats/{immatriculation} → SOAP verifierContrat</small></h2>
+        <form id="form-contrat" class="recherche">
+            <input id="immatriculation" type="text" value="123 TU 4567" placeholder="ex : 123 TU 4567" required>
+            <button type="submit">Vérifier</button>
+        </form>
+        <p class="aide">Immatriculations de test : 123 TU 4567, 200 TU 1234, 150 TU 9876, 99 TU 5555</p>
+        <div id="resultat-contrat"></div>
+    </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
